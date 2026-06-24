@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mental Health Support</title>
+    <style>
+        body { font-family: sans-serif; background: oklch(78.952% 0.05301 172.993); display: flex; justify-content: center; padding: 50px; }
+        #chat-window { width: 900px; background: hsl(0, 9%, 91%); border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); overflow: hidden; }
+        #messages { height: 300px; padding: 20px; overflow-y: auto; border-bottom: 1px solid #eee; }
+        #input-area { display: flex; padding: 10px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 10px; }
+        button { padding: 10px; background: #5cb85c; color: white; border: none; cursor: pointer; margin-left: 5px; }
+    </style>
+</head>
+<body>
+    <div id="chat-window">
+        <div id="messages"></div>
+        <form id="chat-form" class="input-area">
+            <input type="text" id="user-input" placeholder="Type how you feel..." required>
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('chat-form');
+        const messages = document.getElementById('messages');
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('user-input');
+            const msg = input.value;
+            
+            // Show user message
+            messages.innerHTML += `<div><b>You:</b> ${msg}</div>`;
+            input.value = '';
+
+            // Get bot response
+            const response = await fetch('/get', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `msg=${encodeURIComponent(msg)}`
+            });
+            const data = await response.json();
+            
+            // Show bot message
+            messages.innerHTML += `<div><b>Bot:</b> ${data.response}</div>`;
+            messages.scrollTop = messages.scrollHeight;
+        };
+    </script>
+</body>
+</html>
